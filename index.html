@@ -52,6 +52,8 @@ body{background:var(--bg);color:var(--text);font-family:'Outfit',sans-serif;disp
 .result-icon{font-size:64px;margin-bottom:16px}
 .result-title{font-size:24px;font-weight:700;color:var(--text);margin-bottom:24px}
 .result-subtitle{font-size:16px;color:var(--muted);margin-bottom:20px;line-height:1.6}
+.confidence-bar{width:100%;height:8px;background:var(--surface);border-radius:4px;margin:12px 0;overflow:hidden}
+.confidence-fill{height:100%;background:var(--brand);border-radius:4px;transition:width .3s}
 .ecoponto-display{display:inline-block;padding:12px 32px;border-radius:12px;font-size:18px;font-weight:700;margin-bottom:20px}
 .eco-amarelo{background:var(--yellow);color:var(--text)}
 .eco-verde{background:var(--green);color:white}
@@ -70,18 +72,15 @@ body{background:var(--bg);color:var(--text);font-family:'Outfit',sans-serif;disp
 </style>
 </head>
 <body>
-
-<!-- Configuração API (apenas visível em desktop) -->
 <div class="api-config">
 <div style="font-weight:700;margin-bottom:8px">
-<span class="api-status ok" id="api-status"></span>API Vision
+<span class="api-status ok" id="api-status"></span>Vision API
 </div>
-<input type="text" id="api-key" placeholder="Cole a API Key aqui" style="margin-bottom:4px">
+<input type="text" id="api-key" placeholder="API Key" style="margin-bottom:4px">
 <div style="font-size:10px;color:var(--muted);margin-top:4px">
-Deixar vazio = modo MOCK
+Vazio = MOCK
 </div>
 </div>
-
 <div id="screen-home" class="screen active">
 <div class="logo-trato"></div>
 <div class="badge"><span class="badge-text">ASSISTENTE DIGITAL</span></div>
@@ -126,197 +125,47 @@ Deixar vazio = modo MOCK
 </div>
 </div>
 <script>
-// CONFIG
-const CONF={HIGH:.75,MED:.45};
+// LIMIARES AJUSTADOS
+const CONF={HIGH:.70,MED:.40};
 const WASTE={
-plastic:{e:'amarelo',i:'🥤',k:['bottle','plastic','can','container','packaging','wrapper','bag','carton','beverage']},
-glass:{e:'verde',i:'🍾',k:['glass','jar','wine','beer']},
-paper:{e:'azul',i:'📦',k:['paper','cardboard','box','book','magazine','newspaper','envelope']},
+plastic:{e:'amarelo',i:'🥤',k:['bottle','plastic','can','container','packaging','beverage','drink','drinkware','carton']},
+glass:{e:'verde',i:'🍾',k:['glass','jar','wine','beer','bottle glass']},
+paper:{e:'azul',i:'📦',k:['paper','cardboard','box','book','magazine','newspaper','carton box','envelope']},
 furniture:{e:'monstros',i:'🪑',k:['chair','sofa','couch','furniture','mattress','bed','table','desk','cabinet','shelf']},
-appliances:{e:'monstros',i:'📺',k:['refrigerator','fridge','washing','dryer','dishwasher','television','microwave','oven','computer','laptop','phone','tablet']},
-organic:{e:'organico',i:'🍌',k:['banana','fruit','apple','orange','food','vegetable','peel','compost','organic']}
+appliances:{e:'monstros',i:'📺',k:['refrigerator','fridge','washing','dryer','dishwasher','television','microwave','oven','computer','laptop','phone','tablet','appliance','electronics']},
+organic:{e:'organico',i:'🍌',k:['banana','fruit','apple','orange','food','vegetable','plant','produce','peel','natural foods','citrus','berry','tropical']}
 };
-
 let council=localStorage.getItem('selectedCouncil'),stream=null,fails=0,apiKey='';
 const h=a=>document.getElementById(a);
-
-// API Key Input
 h('api-key').oninput=e=>{apiKey=e.target.value.trim();localStorage.setItem('visionApiKey',apiKey)};
 apiKey=localStorage.getItem('visionApiKey')||'';
 if(apiKey)h('api-key').value=apiKey;
-
-// NAVEGAÇÃO
 const show=s=>{document.querySelectorAll('.screen').forEach(x=>x.classList.remove('active'));s.classList.add('active')};
 const modal=h('modal-council'),proc=h('processing');
-
 h('btn-identify').onclick=()=>{if(!council){modal.classList.add('active');return}show(h('screen-camera'));startCam()};
 h('btn-select-council').onclick=()=>modal.classList.add('active');
 h('btn-back-camera').onclick=()=>{stopCam();show(h('screen-home'))};
 document.querySelectorAll('.council-btn').forEach(b=>b.onclick=e=>{council=e.currentTarget.dataset.council;localStorage.setItem('selectedCouncil',council);modal.classList.remove('active')});
-
 async function startCam(){try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});h('video').srcObject=stream}catch(e){alert('Erro ao aceder à câmara')}}
 function stopCam(){if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}}
-
-// CAPTURA
-h('btn-capture').onclick=async()=>{
-const c=h('canvas'),v=h('video');
-c.width=v.videoWidth;c.height=v.videoHeight;
-c.getContext('2d').drawImage(v,0,0);
-const img=c.toDataURL('image/jpeg');
-stopCam();proc.classList.add('active');
-try{
-const r=await analyze(img);
-proc.classList.remove('active');
-displayResult(r);
-show(h('screen-result'));
-}catch(e){
-proc.classList.remove('active');
-displayError();
-show(h('screen-result'));
-}
-};
-
-// ANÁLISE (REAL API OU MOCK)
-async function analyze(img){
-if(apiKey){
-// GOOGLE VISION API REAL
-try{
-const resp=await fetch(`https://vision.googleapis.com/v1/images:annotate?key=${apiKey}`,{
-method:'POST',
-headers:{'Content-Type':'application/json'},
-body:JSON.stringify({
-requests:[{
-image:{content:img.split(',')[1]},
-features:[{type:'LABEL_DETECTION',maxResults:15},{type:'OBJECT_LOCALIZATION',maxResults:10}]
-}]
-})
-});
-const data=await resp.json();
-if(data.responses[0].error){
-h('api-status').className='api-status error';
-return mockAnalyze();
-}
-h('api-status').className='api-status ok';
-return processVisionAPI(data);
-}catch(e){
-console.error('API Error:',e);
-h('api-status').className='api-status error';
-return mockAnalyze();
-}
-}else{
-// MOCK
-h('api-status').className='api-status ok';
-return mockAnalyze();
-}
-}
-
-function processVisionAPI(data){
-const labels=(data.responses[0].labelAnnotations||[]).concat(data.responses[0].localizedObjectAnnotations||[]);
-console.log('Vision API Labels:',labels.map(l=>`${l.description||l.name} (${Math.round((l.score||l.confidence)*100)}%)`));
-for(const label of labels){
-const desc=(label.description||label.name||'').toLowerCase();
-const conf=label.score||label.confidence||0;
-for(const[cat,cfg]of Object.entries(WASTE)){
-if(cfg.k.some(k=>desc.includes(k))){
-console.log(`✓ Match: ${desc} -> ${cat} (${Math.round(conf*100)}%)`);
-return{l:cat,c:conf,cat:cfg};
-}
-}
-}
-console.log('✗ No match found');
-return{l:'unknown',c:0.2};
-}
-
-function mockAnalyze(){
-return new Promise(ok=>setTimeout(()=>{
-const n=Math.random();
-if(n<.15)ok({status:'error'});
-else if(n<.25)ok({l:'furniture',c:.82,cat:WASTE.furniture});
-else if(n<.4)ok({l:'plastic',c:.68,cat:WASTE.plastic});
-else if(n<.55)ok({l:'glass',c:.48,cat:WASTE.glass});
-else if(n<.7)ok({l:'paper',c:.91,cat:WASTE.paper});
-else if(n<.85)ok({l:'organic',c:.65,cat:WASTE.organic});
-else ok({l:'unknown',c:.32});
-},1500));
-}
-
-// CLASSIFICAÇÃO
-function classify(r,conf){
-if(!r.cat||conf<CONF.MED)return'NOT';
-if(conf>=CONF.HIGH)return r.cat.e==='monstros'||conf>=.8?'CONF':'PROB';
-return'PROB';
-}
-
-// DISPLAY
-function displayResult(r){
-if(r.status==='error')return displayError();
-const s=classify(r,r.c);
-if(s==='CONF')showConfirmed(r);
-else if(s==='PROB')showProbable(r);
-else showNot();
-}
-
-function showConfirmed(r){
-const t=r.cat,n=getName(r.l),m=t.e==='monstros';
-h('result-card').innerHTML=`<div class="result-icon">${t.i}</div><h2 class="result-title">${n}</h2><div class="ecoponto-display eco-${t.e}">${getEcoName(t.e,m)}</div><div class="result-note"><p>${getNote(t.e,m)}</p></div>`;
-h('result-actions').innerHTML=m?
-'<button class="btn-contact" onclick="contact()">Contactar Serviço Municipal</button><button class="btn" onclick="newScan()">Nova Identificação</button><button class="btn-outline" onclick="goHome()">Voltar ao Início</button>':
-'<button class="btn" onclick="newScan()">Nova Identificação</button><button class="btn-outline" onclick="goHome()">Voltar ao Início</button>';
-fails=0;
-}
-
-function showProbable(r){
-const t=r.cat,n=getName(r.l);
-h('result-card').innerHTML=`<div class="result-icon">⚠️</div><h2 class="result-title">Identificação provável</h2><p class="result-subtitle">${n}</p><div class="warning-box"><p>Confirme se o objeto corresponde à descrição antes de separar.</p></div><div class="ecoponto-display eco-${t.e}">${getEcoName(t.e,false)}</div>`;
-h('result-actions').innerHTML=`<button class="btn" onclick="confirm('${t.e}','${t.i}','${n}')">Confirmar Separação</button><button class="btn-warning" onclick="retake()">Tirar Nova Fotografia</button><button class="btn-outline" onclick="goHome()">Voltar ao Início</button>`;
-}
-
-function showNot(){
-h('result-card').innerHTML='<div class="result-icon">❓</div><h2 class="result-title">Não foi possível identificar com segurança</h2><div class="result-note"><p>Tente novamente com melhor iluminação e enquadramento do objeto.</p></div>';
-fails++;
-let a='<button class="btn" onclick="retake()">Tirar Nova Fotografia</button><button class="btn-outline" onclick="goHome()">Voltar ao Início</button>';
-if(fails>=3)a+='<button class="btn-secondary" onclick="contact()" style="margin-top:12px">Contactar Apoio</button>';
-h('result-actions').innerHTML=a;
-}
-
-function displayError(){
-h('result-card').innerHTML='<div class="result-icon">⚠️</div><h2 class="result-title">Não foi possível analisar a imagem</h2><div class="result-note"><p>Tente novamente dentro de momentos.</p></div>';
-h('result-actions').innerHTML='<button class="btn" onclick="retake()">Tentar Novamente</button><button class="btn-outline" onclick="goHome()">Voltar ao Início</button>';
-}
-
-function confirm(e,i,n){
-h('result-card').innerHTML=`<div class="result-icon">${i}</div><h2 class="result-title">${n}</h2><div class="ecoponto-display eco-${e}">${getEcoName(e,false)}</div><div class="result-note"><p>${getNote(e,false)}</p></div>`;
-h('result-actions').innerHTML='<button class="btn" onclick="newScan()">Nova Identificação</button><button class="btn-outline" onclick="goHome()">Voltar ao Início</button>';
-fails=0;
-}
-
+h('btn-capture').onclick=async()=>{const c=h('canvas'),v=h('video');c.width=v.videoWidth;c.height=v.videoHeight;c.getContext('2d').drawImage(v,0,0);const img=c.toDataURL('image/jpeg');stopCam();proc.classList.add('active');try{const r=await analyze(img);proc.classList.remove('active');displayResult(r);show(h('screen-result'))}catch(e){proc.classList.remove('active');displayError();show(h('screen-result'))}};
+async function analyze(img){if(apiKey){try{const resp=await fetch(`https://vision.googleapis.com/v1/images:annotate?key=${apiKey}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({requests:[{image:{content:img.split(',')[1]},features:[{type:'LABEL_DETECTION',maxResults:20},{type:'OBJECT_LOCALIZATION',maxResults:15}]}]})});const data=await resp.json();if(data.responses[0].error){h('api-status').className='api-status error';return mockAnalyze()}h('api-status').className='api-status ok';return processVisionAPI(data)}catch(e){console.error('API Error:',e);h('api-status').className='api-status error';return mockAnalyze()}}else{h('api-status').className='api-status ok';return mockAnalyze()}}
+function processVisionAPI(data){const labels=(data.responses[0].labelAnnotations||[]).concat(data.responses[0].localizedObjectAnnotations||[]);console.log('Vision Labels:',labels.map(l=>`${l.description||l.name} (${Math.round((l.score||l.confidence)*100)}%)`));for(const label of labels){const desc=(label.description||label.name||'').toLowerCase();const conf=label.score||label.confidence||0;for(const[cat,cfg]of Object.entries(WASTE)){if(cfg.k.some(k=>desc.includes(k))){console.log(`✓ Match: ${desc} -> ${cat} (${Math.round(conf*100)}%)`);return{l:cat,c:conf,cat:cfg}}}}console.log('✗ No match');return{l:'unknown',c:0.2}}
+function mockAnalyze(){return new Promise(ok=>setTimeout(()=>{const n=Math.random();if(n<.15)ok({status:'error'});else if(n<.25)ok({l:'furniture',c:.82,cat:WASTE.furniture});else if(n<.4)ok({l:'plastic',c:.68,cat:WASTE.plastic});else if(n<.55)ok({l:'glass',c:.48,cat:WASTE.glass});else if(n<.7)ok({l:'paper',c:.91,cat:WASTE.paper});else if(n<.85)ok({l:'organic',c:.65,cat:WASTE.organic});else ok({l:'unknown',c:.32})},1500))}
+function classify(r,conf){if(!r.cat||conf<CONF.MED)return'NOT';if(r.cat.e==='organico'&&conf>=0.55)return'CONF';if(conf>=CONF.HIGH)return r.cat.e==='monstros'||conf>=.75?'CONF':'PROB';return'PROB'}
+function displayResult(r){if(r.status==='error')return displayError();const s=classify(r,r.c);if(s==='CONF')showConfirmed(r);else if(s==='PROB')showProbable(r);else showNot()}
+function showConfirmed(r){const t=r.cat,n=getName(r.l),m=t.e==='monstros';h('result-card').innerHTML=`<div class="result-icon">${t.i}</div><h2 class="result-title">${n}</h2><div class="ecoponto-display eco-${t.e}">${getEcoName(t.e,m)}</div><div class="result-note"><p>${getNote(t.e,m)}</p></div>`;h('result-actions').innerHTML=m?'<button class="btn-contact" onclick="contact()">Contactar Serviço Municipal</button><button class="btn" onclick="newScan()">Nova Identificação</button><button class="btn-outline" onclick="goHome()">Voltar ao Início</button>':'<button class="btn" onclick="newScan()">Nova Identificação</button><button class="btn-outline" onclick="goHome()">Voltar ao Início</button>';fails=0}
+function showProbable(r){const t=r.cat,n=getName(r.l);h('result-card').innerHTML=`<div class="result-icon">⚠️</div><h2 class="result-title">Identificação provável</h2><p class="result-subtitle">${n}</p><div class="warning-box"><p>Confirme se o objeto corresponde à descrição antes de separar.</p></div><div class="ecoponto-display eco-${t.e}">${getEcoName(t.e,false)}</div>`;h('result-actions').innerHTML=`<button class="btn" onclick="confirm('${t.e}','${t.i}','${n}')">Confirmar Separação</button><button class="btn-warning" onclick="retake()">Tirar Nova Fotografia</button><button class="btn-outline" onclick="goHome()">Voltar ao Início</button>`}
+function showNot(){h('result-card').innerHTML='<div class="result-icon">❓</div><h2 class="result-title">Não foi possível identificar com segurança</h2><div class="result-note"><p>Tente novamente com melhor iluminação e enquadramento do objeto.</p></div>';fails++;let a='<button class="btn" onclick="retake()">Tirar Nova Fotografia</button><button class="btn-outline" onclick="goHome()">Voltar ao Início</button>';if(fails>=3)a+='<button class="btn-secondary" onclick="contact()" style="margin-top:12px">Contactar Apoio</button>';h('result-actions').innerHTML=a}
+function displayError(){h('result-card').innerHTML='<div class="result-icon">⚠️</div><h2 class="result-title">Não foi possível analisar a imagem</h2><div class="result-note"><p>Tente novamente dentro de momentos.</p></div>';h('result-actions').innerHTML='<button class="btn" onclick="retake()">Tentar Novamente</button><button class="btn-outline" onclick="goHome()">Voltar ao Início</button>'}
+function confirm(e,i,n){h('result-card').innerHTML=`<div class="result-icon">${i}</div><h2 class="result-title">${n}</h2><div class="ecoponto-display eco-${e}">${getEcoName(e,false)}</div><div class="result-note"><p>${getNote(e,false)}</p></div>`;h('result-actions').innerHTML='<button class="btn" onclick="newScan()">Nova Identificação</button><button class="btn-outline" onclick="goHome()">Voltar ao Início</button>';fails=0}
 function newScan(){show(h('screen-camera'));startCam()}
 function retake(){show(h('screen-camera'));startCam()}
 function goHome(){show(h('screen-home'))}
-function contact(){
-const n={cascais:'214 815 200',sintra:'219 238 500',mafra:'261 810 100',oeiras:'214 407 000'}[council]||'214 815 200';
-alert(`Serviço Municipal de ${cap(council)}:\nTelefone: ${n}\n\nPode também consultar o site da câmara municipal.`);
-}
-
-function getName(l){
-return{plastic:'Embalagem de Plástico',glass:'Vidro',paper:'Papel/Cartão',furniture:'Mobiliário',appliances:'Eletrodoméstico',organic:'Resíduo Orgânico'}[l]||'Resíduo';
-}
-
-function getEcoName(e,m){
-if(m)return'Recolha de Monstros';
-return{amarelo:'Ecoponto Amarelo',verde:'Ecoponto Verde',azul:'Ecoponto Azul',organico:'Contentor Castanho'}[e]||'Ecoponto';
-}
-
-function getNote(e,m){
-if(m)return'Este tipo de resíduo requer recolha especial. Contacte o serviço municipal para agendar.';
-return{
-amarelo:'Esvazie e comprima as embalagens antes de colocar no ecoponto amarelo.',
-verde:'Remova tampas e rótulos metálicos antes de depositar no ecoponto verde.',
-azul:'Dobre e achate as embalagens para poupar espaço no ecoponto azul.',
-organico:'Resíduos orgânicos devem ser colocados no contentor castanho. Consulte o serviço municipal.'
-}[e]||'Separe corretamente para reciclagem.';
-}
-
+function contact(){const n={cascais:'214 815 200',sintra:'219 238 500',mafra:'261 810 100',oeiras:'214 407 000'}[council]||'214 815 200';alert(`Serviço Municipal de ${cap(council)}:\nTelefone: ${n}\n\nPode também consultar o site da câmara municipal.`)}
+function getName(l){return{plastic:'Embalagem de Plástico',glass:'Vidro',paper:'Papel/Cartão',furniture:'Mobiliário',appliances:'Eletrodoméstico',organic:'Resíduo Orgânico'}[l]||'Resíduo'}
+function getEcoName(e,m){if(m)return'Recolha de Monstros';return{amarelo:'Ecoponto Amarelo',verde:'Ecoponto Verde',azul:'Ecoponto Azul',organico:'Contentor Castanho'}[e]||'Ecoponto'}
+function getNote(e,m){if(m)return'Este tipo de resíduo requer recolha especial. Contacte o serviço municipal para agendar.';return{amarelo:'Esvazie e comprima as embalagens antes de colocar no ecoponto amarelo.',verde:'Remova tampas e rótulos metálicos antes de depositar no ecoponto verde.',azul:'Dobre e achate as embalagens para poupar espaço no ecoponto azul.',organico:'Resíduos orgânicos devem ser colocados no contentor castanho.'}[e]||'Separe corretamente para reciclagem.'}
 function cap(s){return s.charAt(0).toUpperCase()+s.slice(1)}
 document.addEventListener('DOMContentLoaded',()=>{if(!council)modal.classList.add('active')});
 </script>
