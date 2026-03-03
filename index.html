@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#00583d">
+<title>EcoAssist IA — Tratolixo</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F5F2EC;--surface:#EDE9DF;--text:#1a2e1a;--muted:#6b7c6b;--brand:#8dc63f;--brand-dark:#00583d;--yellow:#FFD700;--green:#4CAF50;--blue:#2196F3;--grey:#757575;--orange:#FF9800}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden}
+body{background:var(--bg);color:var(--text);font-family:'Outfit',sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;touch-action:pan-y;user-select:none;height:100dvh}
+.screen{display:none;position:fixed;inset:0;flex-direction:column;align-items:center;justify-content:center;padding:32px;overflow-y:auto}
+.screen.active{display:flex}
+#screen-camera{padding:0}
+.logo-trato{height:48px;margin-bottom:16px;background-image:url('data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiPz4KPHN2ZyBpZD0iTGF5ZXJfMSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIiB2ZXJzaW9uPSIxLjEiIHZpZXdCb3g9IjAgMCAzNzkgMTA0Ij4KICA8IS0tIEdlbmVyYXRvcjogQWRvYmUgSWxsdXN0cmF0b3IgMzAuMS4wLCBTVkcgRXhwb3J0IFBsdWctSW4gLiBTVkcgVmVyc2lvbjogMi4xLjEgQnVpbGQgMTM2KSAgLS0+CiAgPGRlZnM+CiAgICA8c3R5bGU+CiAgICAgIC5zdDAgewogICAgICAgIGZpbGw6ICM4ZGM2M2Y7CiAgICAgIH0KCiAgICAgIC5zdDEgewogICAgICAgIGZpbGw6ICMwMDU4M2Q7CiAgICAgIH0KICAgIDwvc3R5bGU+CiAgPC9kZWZzPgogIDxwYXRoIGNsYXNzPSJzdDEiIGQ9Ik0zNC4xLDY0LjhjLS45LDEuOS0xLjQsMy45LTEuNCw2LjF2M2g4LjR2LTNjMC0yLjIuNy00LDItNS40czMuMi0yLDUuNS0yLDQuMi43LDUuNSwyYzEuMywxLjQsMiwzLjIsMiw1LjR2M2g4LjR2LTNjMC0yLjEtLjUtNC4yLTEuNC02LjEtLjktMS45LTIuMi0zLjYtMy45LTUsMS43LTEuNCwyLjktMywzLjktNC45LjktMS45LDEuNC0zLjksMS40LTYuMXYtM2gtOC40djNjMCwyLjItLjcsNC0yLDUuNC0xLjMsMS40LTMuMiwyLTUuNSwycy00LjItLjctNS41LTJjLTEuMy0xLjQtMi0zLjItMi01LjR2LTNoLTguNHYzYzAsMi4yLjUsNC4yLDEuNCw2LjEuOSwxLjksMi4yLDMuNSwzLjksNC45LTEuNywxLjQtMi45LDMtMy45LDVaIi8+CiAgPHBhdGggY2xhc3M9InN0MCIgZD0iTTI4LjYsMTIuMnMuMSwwLC4yLS4xYzUuNy0yLjUsMTIuMS0zLjksMTguNy00aDMuMWMuNywwLDEuNC4xLDIuMi4yaC4zYzguNC45LDE2LjIsNCwyMi43LDguN2w0LjctNi45Yy4zLS40LjgtLjYsMS4yLS41LjUuMS44LjUuOSwxbDIuOSwxNi4xLDIsMTEuM2MwLC40LDAsLjctLjMsMS0uMi4zLS42LjQtLjkuNGwtMTIuNy0uNy0xNC4zLS44Yy0uNSwwLS45LS4zLTEuMS0uOC0uMi0uNCwwLTEsLjMtMS4zbDUuOS01LjZjLTMuNy0yLjQtOC00LTEyLjUtNC42LTEuNCwwLTIuOC0uMi00LjMtLjEtMTcsLjItMzAuNiwxNC4xLTMwLjUsMzEuMS4yLDE3LDE0LjEsMzAuNiwzMS4xLDMwLjUsMTctLjIsMzAuNi0xNC4xLDMwLjUtMzEuMSwwLTEuNS0uMi0yLjktLjQtNC40bDE2LjQtNi4yYy43LDMuMiwxLjEsNi42LDEuMiwxMC4xLjMsMjYuNS0yMSw0OC4yLTQ3LjUsNDguNEMyMS45LDEwNC4yLjIsODIuOSwwLDU2LjQtLjIsMzYuNywxMS42LDE5LjYsMjguNSwxMi4xIi8+CiAgPHBhdGggY2xhc3M9InN0MCIgZD0iTTQ4LjcsNDcuOGMyLjgsMCw1LTIuMiw1LTVzLTIuMi01LTUtNS01LDIuMi01LDUsMi4yLDUsNSw1WiIvPgogIDxwYXRoIGNsYXNzPSJzdDAiIGQ9Ik0zNjAuOSwzNS4wMmM0LjksMCw2LjksNS4zLDYuOSwxMC40cy0yLjYsMTAuNS02LjksMTAuNS03LjEtNC41LTcuMS0xMC40LDItMTAuNCw3LjEtMTAuNE0zNjEuMywyNy4zMmMtMTEuMiwwLTE4LjYsNy4yLTE4LjYsMTguNXM3LjgsMTcuOSwxOCwxNy45LDE4LjMtNS44LDE4LjMtMTguNS03LjEtMTcuOC0xNy43LTE3LjhNMzA1LjUsMjguMTJsMTEuNSwxNy0xMS44LDE3LjdoMTEuOWwzLjMtNi4yYy45LTEuNywxLjgtMy40LDIuNi01LjNoLjJjLjksMS44LDEuNywzLjUsMi43LDUuM2wzLjUsNi4yaDEyLjJsLTExLjYtMTguMiwxMS40LTE2LjVoLTExLjdsLTMuMSw1LjdjLS45LDEuNy0xLjgsMy40LTIuNyw1LjNoLS4xYy0uOS0xLjctMS44LTMuNC0yLjgtNS4ybC0zLjQtNS44aC0xMi4xWk0yOTUuNCwxMy4xMmMtMy41LDAtNS43LDIuMy01LjcsNS40czIuMiw1LjQsNS42LDUuNCw1LjgtMi40LDUuOC01LjQtMi4yLTUuNC01LjctNS40Wk0zMDAuNywyOC4xMmgtMTAuOHYzNC43aDEwLjhWMjguMTJaTTI3MC40LDYyLjgyaDEwLjhWMTIuNDJoLTEwLjh2NTAuNFoiLz4KICA8cGF0aCBjbGFzcz0ic3QxIiBkPSJNMjQ1LjcsMzUuMDJjNC45LDAsNi45LDUuMyw2LjksMTAuNHMtMi42LDEwLjUtNi45LDEwLjUtNy4xLTQuNS03LjEtMTAuNCwyLTEwLjQsNy4xLTEwLjRNMjQ2LDI3LjMyYy0xMS4yLDAtMTguNiw3LjItMTguNiwxOC41czcuOCwxNy45LDE4LDE3LjksMTguMy01LjgsMTguMy0xOC41LTcuMS0xNy44LTE3LjctMTcuOE0yMDUuMiwyMS42MnY2LjVoLTQuNnY4aDQuNnYxNC4yYzAsNC45LDEsOC4yLDMsMTAuMywxLjgsMS44LDQuNywzLDguMiwzczUuNi0uNCw3LS45di04LjJjLTEuMS4yLTEuOC4zLTMuMy4zLTMuMiwwLTQuMy0xLjktNC4zLTYuMXYtMTIuNmg3Ljd2LThoLTcuN3YtOS40bC0xMC42LDIuOVpNMTg1LjMsNTAuMjJjMCwuNiwwLDEuMy0uMiwxLjgtLjcsMi4yLTMsNC01LjYsNHMtNC4zLTEuMy00LjMtNC4xYzAtNC4xLDQuNC01LjUsMTAuMS01LjV2My44Wk0xOTUuNyw0Mi4zMmMwLTguMi0zLjYtMTUtMTUuMi0xNXMtMTEuMSwxLjgtMTMuNSwzLjFsMiw3YzIuMy0xLjQsNi0yLjYsOS42LTIuNiw1LjMsMCw2LjMsMi42LDYuMyw0LjV2LjRjLTEyLjMsMC0yMC40LDQuMy0yMC40LDEzLjNzNC4yLDEwLjYsMTEuMiwxMC42LDcuNy0xLjUsOS45LTQuM2guMmwuNiwzLjVoOS43Yy0uNC0xLjktLjYtNS4xLS42LTguNHYtMTIuMWguMlpNMTQwLjYsNjIuODJoMTAuOHYtMTcuNmMwLS45LDAtMS43LjItMi40LjctMy4zLDMuNC01LjUsNy40LTUuNXMyLjEuMSwyLjkuM3YtMTAuMmMtLjgtLjEtMS4zLS4yLTIuMy0uMi0zLjQsMC03LjYsMi4xLTkuNCw3LjJoLS4zbC0uNC02LjRoLTkuMmMuMiwzLC4zLDYuMy4zLDExLjR2MjMuNFpNMTE2LjEsMjEuNjJ2Ni41aC00LjZ2OGg0LjZ2MTQuMmMwLDQuOSwxLDguMiwzLDEwLjMsMS44LDEuOCw0LjcsMyw4LjIsM3M1LjYtLjQsNy0uOXYtOC4yYy0xLjEuMi0xLjguMy0zLjMuMy0zLjIsMC00LjMtMS45LTQuMy02LjF2LTEyLjZoNy43di04aC03Ljd2LTkuNGwtMTAuNiwyLjlaIi8+CiAgPHBhdGggY2xhc3M9InN0MSIgZD0iTTM3MC45LDg1LjUyYy44LjQsMiwuOCwzLjQuOCwzLDAsNC41LTEuNCw0LjUtMy40LDAtMS41LS44LTIuNi0yLjgtMy4zLTEuMy0uNS0xLjctLjctMS43LTEuMnMuNS0uOCwxLjItLjgsMS44LjMsMi4zLjZsLjYtMi4zYy0uNi0uMy0xLjctLjYtMy0uNi0yLjYsMC00LjMsMS41LTQuMywzLjUsMCwxLjIuOCwyLjQsMywzLjIsMS4yLjQsMS41LjcsMS41LDEuMnMtLjQuOS0xLjQuOS0yLjItLjQtMi44LS44bC0uNiwyLjMuMS0uMVpNMzY0LDc3LjYyYzEuNSwwLDIuMSwxLjYsMi4xLDMuMXMtLjgsMy4yLTIuMSwzLjItMi4yLTEuNC0yLjItMy4yLjYtMy4yLDIuMi0zLjJNMzY0LjEsNzUuMjJjLTMuNCwwLTUuNiwyLjItNS42LDUuNnMyLjQsNS40LDUuNSw1LjQsNS42LTEuOCw1LjYtNS42LTIuMi01LjQtNS40LTUuNE0zNDYuNCw4Ni4wMmgzLjN2LTYuMWMwLS4zLDAtLjYuMS0uOC4yLS42LjgtMS4yLDEuNy0xLjJzMS43LjksMS43LDIuM3Y1LjhoMy4zdi02LjJjMC0zLjEtMS42LTQuNS0zLjgtNC41cy0yLjgsMS0zLjMsMS43di0xLjVoLTN2MTAuNi0uMVpNMzQwLjcsODIuMjJ2LjZjLS4yLjctLjksMS4yLTEuNywxLjJzLTEuMy0uNC0xLjMtMS4yYzAtMS4yLDEuMy0xLjcsMy4xLTEuN3YxLjFoLS4xWk0zNDMuOCw3OS44MmMwLTIuNS0xLjEtNC42LTQuNi00LjZzLTMuNC41LTQuMS45bC42LDIuMWMuNy0uNCwxLjgtLjgsMi45LS44LDEuNiwwLDEuOS44LDEuOSwxLjQtMy43LjEtNi4yLDEuNC02LjIsNC4yczEuMywzLjIsMy40LDMuMiwyLjMtLjUsMy0xLjNsLjIsMS4xaDNjLS4xLS42LS4yLTEuNi0uMi0yLjV2LTMuN2guMVpNMzI1LjUsODAuMDJ2LS42Yy4yLS45LDEtMS42LDEuOS0xLjYsMS41LDAsMi4zLDEuMywyLjMsMi45cy0uOSwzLTIuMywzLTEuNy0uNy0xLjktMS41di0yLjJaTTMyMi4yLDgyLjkydjMuMWgyLjh2LTEuNWguMmMuNywxLjIsMS45LDEuNywzLjIsMS43LDIuNCwwLDQuOC0xLjksNC44LTUuNywwLTMuMi0xLjgtNS4zLTQuMy01LjNzLTIuNi42LTMuMiwxLjV2LTZoLTMuM3YxMi4yaC0uMlpNMzE0LjEsODYuMDJoMy4zdi02Yy4yLTEsMS0xLjcsMi4yLTEuN3MuNiwwLC45LDB2LTMuMWgtLjdjLTEsMC0yLjMuNi0yLjgsMi4ydi0xLjloLTIuOXYxMC42LS4xWk0zMTEuNCw3NS41MmgtMy4zdjYuM2MwLC4zLDAsLjUtLjEuNy0uMi41LS43LDEuMS0xLjYsMS4xcy0xLjctLjktMS43LTIuNXYtNS43aC0zLjN2Ni4yYzAsMy4zLDEuNiw0LjYsMy43LDQuNnMyLjktMS4xLDMuMy0xLjdsLjIsMS41aDIuOHYtMTAuNi4xWk0yODcuMiw4NS41MmMuOC40LDIsLjgsMy40LjgsMywwLDQuNS0xLjQsNC41LTMuNCwwLTEuNS0uOC0yLjYtMi44LTMuMy0xLjMtLjUtMS43LS43LTEuNy0xLjJzLjQtLjgsMS4yLS44LDEuOC4zLDIuMy42bC42LTIuM2MtLjYtLjMtMS43LS42LTMtLjYtMi42LDAtNC4zLDEuNS00LjMsMy41LDAsMS4yLjgsMi40LDMsMy4yLDEuMi40LDEuNS43LDEuNSwxLjJzLS40LjktMS40LjktMi4yLS40LTIuOC0uOGwtLjYsMi4zLjEtLjFaTTI4MC4zLDc3LjYyYzEuNSwwLDIuMSwxLjYsMi4xLDMuMXMtLjgsMy4yLTIuMSwzLjItMi4yLTEuNC0yLjItMy4yLjYtMy4yLDIuMi0zLjJNMjgwLjQsNzUuMjJjLTMuNCwwLTUuNiwyLjItNS42LDUuNnMyLjQsNS40LDUuNSw1LjQsNS42LTEuOCw1LjYtNS42LTIuMi01LjQtNS40LTUuNE0yNzIuNyw3NS41MmgtMy4zdjYuM2MwLC4zLDAsLjUtLjEuNy0uMi41LS43LDEuMS0xLjYsMS4xcy0xLjctLjktMS43LTIuNXYtNS43aC0zLjN2Ni4yYzAsMy4zLDEuNSw0LjYsMy43LDQuNnMyLjktMS4xLDMuMy0xLjd2MS41aDN2LTEwLjYuMVpNMjU2LjksODEuMzJ2LjhjLS4yLjktMSwxLjYtMS45LDEuNi0xLjQsMC0yLjItMS4xLTIuMi0yLjlzLjgtMywyLjMtMywxLjcuNywxLjksMS42djJsLS4xLS4xWk0yNTYuOSw3MC43MnY1LjdjLS41LS43LTEuNS0xLjItMi44LTEuMi0yLjUsMC00LjcsMi4xLTQuNyw1LjYsMCwzLjMsMiw1LjQsNC41LDUuNHMyLjctLjYsMy4zLTEuOHYxLjVoM3YtMTUuM2gtMy4zdi4xWk0yNDYuMiw3MC45MmwtMS45LDMuM2gyLjJsMi42LTMuM2gtMywuMVpNMjQ3LjMsNzUuNTJoLTMuM3YxMC41aDMuM3YtMTAuNVpNMjM0LjEsODUuNTJjLjguNCwyLC44LDMuNC44LDMsMCw0LjUtMS40LDQuNS0zLjQsMC0xLjUtLjgtMi42LTIuOC0zLjMtMS4zLS41LTEuNy0uNy0xLjctMS4ycy41LS44LDEuMi0uOCwxLjguMywyLjMuNmwuNi0yLjNjLS42LS4zLTEuNy0uNi0zLS42LTIuNiwwLTQuMywxLjUtNC4zLDMuNSwwLDEuMi44LDIuNCwzLDMuMiwxLjIuNCwxLjUuNywxLjUsMS4ycy0uNC45LTEuNC45LTIuMi0uNC0yLjgtLjhsLS42LDIuMy4xLS4xWk0yMjUuOCw3OS42MmMwLS45LjYtMi4xLDItMi4xczEuOSwxLjMsMS45LDIuMWgtMy45Wk0yMzIuNiw4MS44MmMwLS4yLjEtLjcuMS0xLjMsMC0yLjYtMS4zLTUuMy00LjctNS4zcy01LjMsMy01LjMsNS42LDIsNS40LDUuNiw1LjQsMi43LS4yLDMuOC0uN2wtLjQtMi4yYy0uOS4zLTEuOC41LTIuOS41cy0yLjktLjYtMy0yaDYuOFpNMjE1LjMsODYuMDJoMy4zdi02Yy4yLTEsMS0xLjcsMi4yLTEuN3MuNiwwLC45LDB2LTMuMWgtLjdjLTEsMC0yLjMuNi0yLjgsMi4ydi0xLjloLTIuOXYxMC42LS4xWk0yMDIuMSw3OS42MmMwLS45LjYtMi4xLDItMi4xczEuOSwxLjMsMS45LDIuMWgtMy45Wk0yMDguOSw4MS44MmMwLS4yLjEtLjcuMS0xLjMsMC0yLjYtMS4zLTUuMy00LjctNS4zcy01LjMsMy01LjMsNS42LDIsNS40LDUuNiw1LjQsMi43LS4yLDMuOC0uN2wtLjQtMi4yYy0uOS4zLTEuOC41LTIuOS41cy0yLjktLjYtMy0yaDYuOFpNMTkzLjcsODEuMzJ2LjhjLS4yLjktMSwxLjYtMS45LDEuNi0xLjQsMC0yLjItMS4xLTIuMi0yLjlzLjgtMywyLjMtMywxLjcuNywxLjksMS42djJsLS4xLS4xWk0xOTMuNyw3MC43MnY1LjdjLS41LS43LTEuNS0xLjItMi44LTEuMi0yLjUsMC00LjcsMi4xLTQuNyw1LjYsMCwzLjMsMiw1LjQsNC41LDUuNHMyLjYtLjYsMy4zLTEuOHYxLjVoM3YtMTUuM2gtMy4zdi4xWk0xNzQuOSw3Ny42MmMxLjUsMCwyLjEsMS42LDIuMSwzLjFzLS44LDMuMi0yLjEsMy4yLTIuMi0xLjQtMi4yLTMuMi42LTMuMiwyLjItMy4yTTE3NSw3NS4yMmMtMy40LDAtNS42LDIuMi01LjYsNS42czIuNCw1LjQsNS41LDUuNCw1LjYtMS44LDUuNi01LjYtMi4yLTUuNC01LjQtNS40TTE2MS4yLDc0LjAyYzAtLjYuMi0xLC41LTFzLjQuMS44LjNjLjUuMi45LjUsMS41LjUsMS4xLDAsMS44LS44LDEuOC0yLjhoLTEuNWMwLC44LS4yLjktLjYuOXMtLjYtLjItLjktLjRjLS40LS4yLS45LS40LTEuNC0uNC0xLjEsMC0xLjgsMS0xLjgsMi44aDEuNnYuMVpNMTY0LjIsODIuMjJ2LjZjLS4yLjctLjksMS4yLTEuNywxLjJzLTEuMy0uNC0xLjMtMS4yYzAtMS4yLDEuMy0xLjcsMy4xLTEuN3YxLjFoLS4xWk0xNjcuMyw3OS44MmMwLTIuNS0xLjEtNC42LTQuNi00LjZzLTMuNC41LTQuMS45bC42LDIuMWMuNy0uNCwxLjgtLjgsMi45LS44LDEuNiwwLDEuOS44LDEuOSwxLjQtMy43LjEtNi4yLDEuNC02LjIsNC4yczEuMywzLjIsMy40LDMuMiwyLjMtLjUsMy0xLjNsLjIsMS4xaDNjLS4xLS42LS4yLTEuNi0uMi0yLjV2LTMuN2guMVpNMTUxLjEsNzMuNTJ2MmgtMS40djIuNGgxLjR2NC4zYzAsMS41LjMsMi41LjksMy4xLjUuNSwxLjQuOSwyLjUuOXMxLjctLjEsMi4xLS4zdi0yLjVoLTFjLTEsMC0xLjMtLjYtMS4zLTEuOXYtMy44aDIuM3YtMi40aC0yLjN2LTIuOGwtMy4yLjl2LjFaTTE0MC43LDg1LjUyYy44LjQsMiwuOCwzLjQuOCwzLDAsNC41LTEuNCw0LjUtMy40LDAtMS41LS44LTIuNi0yLjgtMy4zLTEuMy0uNS0xLjctLjctMS43LTEuMnMuNS0uOCwxLjMtLjgsMS44LjMsMi4zLjZsLjYtMi4zYy0uNi0uMy0xLjctLjYtMy0uNi0yLjYsMC00LjMsMS41LTQuMywzLjUsMCwxLjIuOCwyLjQsMywzLjIsMS4yLjQsMS41LjcsMS41LDEuMnMtLjQuOS0xLjQuOS0yLjItLjQtMi44LS44bC0uNiwyLjN2LS4xWk0xMzIuNCw3OS42MmMwLS45LjYtMi4xLDItMi4xczEuOSwxLjMsMS45LDIuMWgtMy45Wk0xMzkuMiw4MS44MmMwLS4yLjEtLjcuMS0xLjMsMC0yLjYtMS4zLTUuMy00LjctNS4zcy01LjMsMy01LjMsNS42LDIsNS40LDUuNiw1LjQsMi43LS4yLDMuOC0uN2wtLjQtMi4yYy0uOS4zLTEuOC41LTIuOS41cy0yLjktLjYtMy0yaDYuOFpNMTI0LDgxLjMyYzAsLjMsMCwuNi0uMS45LS4yLjgtLjksMS4zLTEuNywxLjMtMS40LDAtMi4xLTEuMi0yLjEtMi44cy45LTMsMi4yLTMsMS41LjYsMS44LDEuNHYyLjFsLS4xLjFaTTEyNy4zLDc4LjYydi0zLjFoLTIuOHYxLjNoLS4yYy0uNS0uOS0xLjQtMS41LTIuOS0xLjUtMi42LDAtNC44LDIuMi00LjgsNS42czEuOSw1LjEsNC41LDUuMSwyLjItLjUsMi44LTEuNHYuN2MwLDItMS4yLDIuOC0yLjcsMi44cy0yLjQtLjQtMy4xLS44bC0uNiwyLjVjLjkuNSwyLjQuOCwzLjguOHMzLjEtLjMsNC4zLTEuM2MxLjItMS4xLDEuNi0yLjcsMS42LTQuN3YtNS45bC4xLS4xWiIvPgo8L3N2Zz4=');background-size:contain;background-repeat:no-repeat;background-position:center}
+.badge{background:rgba(0,88,61,.08);border:1px solid rgba(0,88,61,.2);border-radius:20px;padding:5px 16px;margin-bottom:8px}
+.badge-text{font-size:11px;font-weight:700;color:var(--brand-dark);letter-spacing:2px}
+.title{font-size:42px;font-weight:800;color:var(--brand-dark);line-height:1;margin-bottom:12px}
+.subtitle{font-size:16px;color:var(--muted);max-width:360px;line-height:1.6;text-align:center;margin-bottom:32px}
+.btn{font-family:'Outfit',sans-serif;font-size:17px;font-weight:700;background:var(--brand-dark);color:#fff;border:none;border-radius:16px;padding:16px 48px;cursor:pointer;transition:all .2s;box-shadow:0 4px 12px rgba(0,88,61,.2);margin-bottom:12px;width:100%;max-width:320px}
+.btn:active{transform:scale(.98)}
+.btn-secondary{font-family:'Outfit',sans-serif;font-size:15px;font-weight:600;background:transparent;color:var(--brand-dark);border:2px solid rgba(0,88,61,.2);border-radius:12px;padding:12px 32px;cursor:pointer;width:100%;max-width:320px}
+.btn-outline{font-family:'Outfit',sans-serif;font-size:15px;font-weight:600;background:transparent;color:var(--muted);border:2px solid var(--surface);border-radius:12px;padding:12px 32px;cursor:pointer;width:100%;max-width:320px;margin-top:8px}
+.btn-warning{font-family:'Outfit',sans-serif;font-size:16px;font-weight:700;background:var(--orange);color:#fff;border:none;border-radius:16px;padding:16px 48px;cursor:pointer;width:100%;max-width:320px;margin-bottom:12px}
+.btn-warning:active{transform:scale(.98)}
+.btn-contact{background:#DC2626;color:white;border:none;padding:14px 28px;border-radius:12px;font-size:15px;font-weight:600;cursor:pointer;margin-top:16px;font-family:'Outfit',sans-serif}
+.modal{display:none;position:fixed;inset:0;background:rgba(26,46,26,.8);z-index:1000;align-items:center;justify-content:center;backdrop-filter:blur(4px)}
+.modal.active{display:flex}
+.modal-content{background:var(--surface);border-radius:20px;padding:32px 24px;max-width:360px;width:90%;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+.modal-content h2{font-size:24px;font-weight:700;color:var(--brand-dark);margin-bottom:24px;text-align:center}
+.council-list{display:flex;flex-direction:column;gap:12px}
+.council-btn{background:white;border:2px solid var(--surface);border-radius:12px;padding:16px;cursor:pointer;transition:all .2s;font-family:'Outfit',sans-serif;font-size:16px;font-weight:600;color:var(--text)}
+.council-btn:active{transform:scale(.98);border-color:var(--brand-dark);background:rgba(141,198,63,.1)}
+#video{width:100%;height:100vh;object-fit:cover}
+.camera-overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none}
+.camera-frame{width:280px;height:280px;border:3px solid rgba(255,255,255,.8);border-radius:24px;box-shadow:0 0 0 9999px rgba(0,0,0,.5)}
+.camera-hint{margin-top:24px;color:white;font-size:16px;font-weight:600;text-shadow:0 2px 8px rgba(0,0,0,.6)}
+.camera-controls{position:absolute;bottom:40px;left:0;right:0;display:flex;justify-content:center;align-items:center;gap:80px}
+.btn-capture{width:72px;height:72px;border-radius:50%;background:white;border:6px solid rgba(255,255,255,.3);cursor:pointer;box-shadow:0 4px 20px rgba(0,0,0,.4);transition:transform .1s}
+.btn-capture:active{transform:scale(.92)}
+.btn-back-cam{width:48px;height:48px;border-radius:50%;background:rgba(255,255,255,.9);border:none;color:var(--text);font-size:24px;cursor:pointer;font-weight:300;display:flex;align-items:center;justify-content:center}
+.processing{display:none;position:fixed;inset:0;background:rgba(26,46,26,.9);z-index:2000;align-items:center;justify-content:center;backdrop-filter:blur(8px)}
+.processing.active{display:flex}
+.processing-content{text-align:center;color:white}
+.spinner{width:48px;height:48px;border:4px solid rgba(255,255,255,.2);border-top-color:white;border-radius:50%;animation:spin 1s linear infinite;margin:0 auto 20px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.processing-text{font-size:18px;font-weight:600}
+.result-container{max-width:400px;width:100%;display:flex;flex-direction:column;align-items:center}
+.result-card{background:white;border-radius:20px;padding:40px 32px;width:100%;box-shadow:0 4px 20px rgba(0,0,0,.08);margin-bottom:24px;text-align:center}
+.result-icon{font-size:64px;margin-bottom:16px}
+.result-title{font-size:24px;font-weight:700;color:var(--text);margin-bottom:24px}
+.result-subtitle{font-size:16px;color:var(--muted);margin-bottom:20px;line-height:1.6}
+.ecoponto-display{display:inline-block;padding:12px 32px;border-radius:12px;font-size:18px;font-weight:700;margin-bottom:20px}
+.eco-amarelo{background:var(--yellow);color:var(--text)}
+.eco-verde{background:var(--green);color:white}
+.eco-azul{background:var(--blue);color:white}
+.eco-monstros{background:var(--grey);color:white}
+.eco-organico{background:#8B4513;color:white}
+.result-note{background:var(--surface);border-radius:12px;padding:16px;font-size:14px;color:var(--muted);line-height:1.5;text-align:left}
+.warning-box{background:#FFF3CD;border:2px solid var(--orange);border-radius:12px;padding:16px;margin-bottom:20px;text-align:left}
+.warning-box p{font-size:15px;color:#856404;line-height:1.5;margin:0}
+.api-config{position:fixed;top:10px;right:10px;z-index:999;background:white;padding:12px;border-radius:12px;box-shadow:0 2px 12px rgba(0,0,0,.1);font-size:11px;max-width:200px}
+.api-config input{width:100%;padding:6px;border:1px solid #ddd;border-radius:6px;font-size:11px;margin-top:4px}
+.api-status{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:4px}
+.api-status.ok{background:#4CAF50}
+.api-status.error{background:#DC2626}
+@media (max-width:480px){.title{font-size:36px}.subtitle{font-size:15px}.camera-frame{width:240px;height:240px}.api-config{display:none}}
+</style>
+</head>
+<body>
+
+<!-- Configuração API (apenas visível em desktop) -->
+<div class="api-config">
+<div style="font-weight:700;margin-bottom:8px">
+<span class="api-status ok" id="api-status"></span>API Vision
+</div>
+<input type="text" id="api-key" placeholder="Cole a API Key aqui" style="margin-bottom:4px">
+<div style="font-size:10px;color:var(--muted);margin-top:4px">
+Deixar vazio = modo MOCK
+</div>
+</div>
+
+<div id="screen-home" class="screen active">
+<div class="logo-trato"></div>
+<div class="badge"><span class="badge-text">ASSISTENTE DIGITAL</span></div>
+<h1 class="title">EcoAssist</h1>
+<p class="subtitle">Separar bem começa aqui.<br>Identifica resíduos e descobre onde devem ir.</p>
+<button id="btn-identify" class="btn">Identificar Resíduo</button>
+<button id="btn-select-council" class="btn-secondary">Selecionar Concelho</button>
+</div>
+<div id="modal-council" class="modal">
+<div class="modal-content">
+<h2>Seleciona o teu concelho</h2>
+<div class="council-list">
+<button class="council-btn" data-council="cascais">Cascais</button>
+<button class="council-btn" data-council="sintra">Sintra</button>
+<button class="council-btn" data-council="mafra">Mafra</button>
+<button class="council-btn" data-council="oeiras">Oeiras</button>
+</div>
+</div>
+</div>
+<div id="screen-camera" class="screen">
+<video id="video" autoplay playsinline></video>
+<canvas id="canvas" style="display:none"></canvas>
+<div class="camera-overlay">
+<div class="camera-frame"></div>
+<div class="camera-hint">Enquadra o objeto</div>
+</div>
+<div class="camera-controls">
+<button id="btn-back-camera" class="btn-back-cam">✕</button>
+<button id="btn-capture" class="btn-capture"></button>
+</div>
+</div>
+<div id="processing" class="processing">
+<div class="processing-content">
+<div class="spinner"></div>
+<div class="processing-text">A identificar resíduo…</div>
+</div>
+</div>
+<div id="screen-result" class="screen">
+<div class="result-container">
+<div class="result-card" id="result-card"></div>
+<div id="result-actions"></div>
+</div>
+</div>
+<script>
+// CONFIG
+const CONF={HIGH:.75,MED:.45};
+const WASTE={
+plastic:{e:'amarelo',i:'🥤',k:['bottle','plastic','can','container','packaging','wrapper','bag','carton','beverage']},
+glass:{e:'verde',i:'🍾',k:['glass','jar','wine','beer']},
+paper:{e:'azul',i:'📦',k:['paper','cardboard','box','book','magazine','newspaper','envelope']},
+furniture:{e:'monstros',i:'🪑',k:['chair','sofa','couch','furniture','mattress','bed','table','desk','cabinet','shelf']},
+appliances:{e:'monstros',i:'📺',k:['refrigerator','fridge','washing','dryer','dishwasher','television','microwave','oven','computer','laptop','phone','tablet']},
+organic:{e:'organico',i:'🍌',k:['banana','fruit','apple','orange','food','vegetable','peel','compost','organic']}
+};
+
+let council=localStorage.getItem('selectedCouncil'),stream=null,fails=0,apiKey='';
+const h=a=>document.getElementById(a);
+
+// API Key Input
+h('api-key').oninput=e=>{apiKey=e.target.value.trim();localStorage.setItem('visionApiKey',apiKey)};
+apiKey=localStorage.getItem('visionApiKey')||'';
+if(apiKey)h('api-key').value=apiKey;
+
+// NAVEGAÇÃO
+const show=s=>{document.querySelectorAll('.screen').forEach(x=>x.classList.remove('active'));s.classList.add('active')};
+const modal=h('modal-council'),proc=h('processing');
+
+h('btn-identify').onclick=()=>{if(!council){modal.classList.add('active');return}show(h('screen-camera'));startCam()};
+h('btn-select-council').onclick=()=>modal.classList.add('active');
+h('btn-back-camera').onclick=()=>{stopCam();show(h('screen-home'))};
+document.querySelectorAll('.council-btn').forEach(b=>b.onclick=e=>{council=e.currentTarget.dataset.council;localStorage.setItem('selectedCouncil',council);modal.classList.remove('active')});
+
+async function startCam(){try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});h('video').srcObject=stream}catch(e){alert('Erro ao aceder à câmara')}}
+function stopCam(){if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}}
+
+// CAPTURA
+h('btn-capture').onclick=async()=>{
+const c=h('canvas'),v=h('video');
+c.width=v.videoWidth;c.height=v.videoHeight;
+c.getContext('2d').drawImage(v,0,0);
+const img=c.toDataURL('image/jpeg');
+stopCam();proc.classList.add('active');
+try{
+const r=await analyze(img);
+proc.classList.remove('active');
+displayResult(r);
+show(h('screen-result'));
+}catch(e){
+proc.classList.remove('active');
+displayError();
+show(h('screen-result'));
+}
+};
+
+// ANÁLISE (REAL API OU MOCK)
+async function analyze(img){
+if(apiKey){
+// GOOGLE VISION API REAL
+try{
+const resp=await fetch(`https://vision.googleapis.com/v1/images:annotate?key=${apiKey}`,{
+method:'POST',
+headers:{'Content-Type':'application/json'},
+body:JSON.stringify({
+requests:[{
+image:{content:img.split(',')[1]},
+features:[{type:'LABEL_DETECTION',maxResults:15},{type:'OBJECT_LOCALIZATION',maxResults:10}]
+}]
+})
+});
+const data=await resp.json();
+if(data.responses[0].error){
+h('api-status').className='api-status error';
+return mockAnalyze();
+}
+h('api-status').className='api-status ok';
+return processVisionAPI(data);
+}catch(e){
+console.error('API Error:',e);
+h('api-status').className='api-status error';
+return mockAnalyze();
+}
+}else{
+// MOCK
+h('api-status').className='api-status ok';
+return mockAnalyze();
+}
+}
+
+function processVisionAPI(data){
+const labels=(data.responses[0].labelAnnotations||[]).concat(data.responses[0].localizedObjectAnnotations||[]);
+console.log('Vision API Labels:',labels.map(l=>`${l.description||l.name} (${Math.round((l.score||l.confidence)*100)}%)`));
+for(const label of labels){
+const desc=(label.description||label.name||'').toLowerCase();
+const conf=label.score||label.confidence||0;
+for(const[cat,cfg]of Object.entries(WASTE)){
+if(cfg.k.some(k=>desc.includes(k))){
+console.log(`✓ Match: ${desc} -> ${cat} (${Math.round(conf*100)}%)`);
+return{l:cat,c:conf,cat:cfg};
+}
+}
+}
+console.log('✗ No match found');
+return{l:'unknown',c:0.2};
+}
+
+function mockAnalyze(){
+return new Promise(ok=>setTimeout(()=>{
+const n=Math.random();
+if(n<.15)ok({status:'error'});
+else if(n<.25)ok({l:'furniture',c:.82,cat:WASTE.furniture});
+else if(n<.4)ok({l:'plastic',c:.68,cat:WASTE.plastic});
+else if(n<.55)ok({l:'glass',c:.48,cat:WASTE.glass});
+else if(n<.7)ok({l:'paper',c:.91,cat:WASTE.paper});
+else if(n<.85)ok({l:'organic',c:.65,cat:WASTE.organic});
+else ok({l:'unknown',c:.32});
+},1500));
+}
+
+// CLASSIFICAÇÃO
+function classify(r,conf){
+if(!r.cat||conf<CONF.MED)return'NOT';
+if(conf>=CONF.HIGH)return r.cat.e==='monstros'||conf>=.8?'CONF':'PROB';
+return'PROB';
+}
+
+// DISPLAY
+function displayResult(r){
+if(r.status==='error')return displayError();
+const s=classify(r,r.c);
+if(s==='CONF')showConfirmed(r);
+else if(s==='PROB')showProbable(r);
+else showNot();
+}
+
+function showConfirmed(r){
+const t=r.cat,n=getName(r.l),m=t.e==='monstros';
+h('result-card').innerHTML=`<div class="result-icon">${t.i}</div><h2 class="result-title">${n}</h2><div class="ecoponto-display eco-${t.e}">${getEcoName(t.e,m)}</div><div class="result-note"><p>${getNote(t.e,m)}</p></div>`;
+h('result-actions').innerHTML=m?
+'<button class="btn-contact" onclick="contact()">Contactar Serviço Municipal</button><button class="btn" onclick="newScan()">Nova Identificação</button><button class="btn-outline" onclick="goHome()">Voltar ao Início</button>':
+'<button class="btn" onclick="newScan()">Nova Identificação</button><button class="btn-outline" onclick="goHome()">Voltar ao Início</button>';
+fails=0;
+}
+
+function showProbable(r){
+const t=r.cat,n=getName(r.l);
+h('result-card').innerHTML=`<div class="result-icon">⚠️</div><h2 class="result-title">Identificação provável</h2><p class="result-subtitle">${n}</p><div class="warning-box"><p>Confirme se o objeto corresponde à descrição antes de separar.</p></div><div class="ecoponto-display eco-${t.e}">${getEcoName(t.e,false)}</div>`;
+h('result-actions').innerHTML=`<button class="btn" onclick="confirm('${t.e}','${t.i}','${n}')">Confirmar Separação</button><button class="btn-warning" onclick="retake()">Tirar Nova Fotografia</button><button class="btn-outline" onclick="goHome()">Voltar ao Início</button>`;
+}
+
+function showNot(){
+h('result-card').innerHTML='<div class="result-icon">❓</div><h2 class="result-title">Não foi possível identificar com segurança</h2><div class="result-note"><p>Tente novamente com melhor iluminação e enquadramento do objeto.</p></div>';
+fails++;
+let a='<button class="btn" onclick="retake()">Tirar Nova Fotografia</button><button class="btn-outline" onclick="goHome()">Voltar ao Início</button>';
+if(fails>=3)a+='<button class="btn-secondary" onclick="contact()" style="margin-top:12px">Contactar Apoio</button>';
+h('result-actions').innerHTML=a;
+}
+
+function displayError(){
+h('result-card').innerHTML='<div class="result-icon">⚠️</div><h2 class="result-title">Não foi possível analisar a imagem</h2><div class="result-note"><p>Tente novamente dentro de momentos.</p></div>';
+h('result-actions').innerHTML='<button class="btn" onclick="retake()">Tentar Novamente</button><button class="btn-outline" onclick="goHome()">Voltar ao Início</button>';
+}
+
+function confirm(e,i,n){
+h('result-card').innerHTML=`<div class="result-icon">${i}</div><h2 class="result-title">${n}</h2><div class="ecoponto-display eco-${e}">${getEcoName(e,false)}</div><div class="result-note"><p>${getNote(e,false)}</p></div>`;
+h('result-actions').innerHTML='<button class="btn" onclick="newScan()">Nova Identificação</button><button class="btn-outline" onclick="goHome()">Voltar ao Início</button>';
+fails=0;
+}
+
+function newScan(){show(h('screen-camera'));startCam()}
+function retake(){show(h('screen-camera'));startCam()}
+function goHome(){show(h('screen-home'))}
+function contact(){
+const n={cascais:'214 815 200',sintra:'219 238 500',mafra:'261 810 100',oeiras:'214 407 000'}[council]||'214 815 200';
+alert(`Serviço Municipal de ${cap(council)}:\nTelefone: ${n}\n\nPode também consultar o site da câmara municipal.`);
+}
+
+function getName(l){
+return{plastic:'Embalagem de Plástico',glass:'Vidro',paper:'Papel/Cartão',furniture:'Mobiliário',appliances:'Eletrodoméstico',organic:'Resíduo Orgânico'}[l]||'Resíduo';
+}
+
+function getEcoName(e,m){
+if(m)return'Recolha de Monstros';
+return{amarelo:'Ecoponto Amarelo',verde:'Ecoponto Verde',azul:'Ecoponto Azul',organico:'Contentor Castanho'}[e]||'Ecoponto';
+}
+
+function getNote(e,m){
+if(m)return'Este tipo de resíduo requer recolha especial. Contacte o serviço municipal para agendar.';
+return{
+amarelo:'Esvazie e comprima as embalagens antes de colocar no ecoponto amarelo.',
+verde:'Remova tampas e rótulos metálicos antes de depositar no ecoponto verde.',
+azul:'Dobre e achate as embalagens para poupar espaço no ecoponto azul.',
+organico:'Resíduos orgânicos devem ser colocados no contentor castanho. Consulte o serviço municipal.'
+}[e]||'Separe corretamente para reciclagem.';
+}
+
+function cap(s){return s.charAt(0).toUpperCase()+s.slice(1)}
+document.addEventListener('DOMContentLoaded',()=>{if(!council)modal.classList.add('active')});
+</script>
+</body>
+</html>
